@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Legal Case Management</title>
+
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #eaf0f8;
+      font-family: Arial, sans-serif;
+      color: #142b4d;
+    }
+
+    .panel {
+      box-sizing: border-box;
+      background: white;
+      width: min(420px, 92vw);
+      padding: 32px;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px #142b4d20;
+    }
+
+    input, button {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border: 1px solid #a8b6c9;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    button {
+      background: #142b4d;
+      color: white;
+      cursor: pointer;
+    }
+
+    .secondary {
+      background: white;
+      color: #142b4d;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    #message {
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="panel">
+    <h1>Legal Case Management</h1>
+    <p>Law Firm Portal</p>
+
+    <!-- Login form -->
+    <section id="loginSection">
+      <h2>Login</h2>
+
+      <form id="loginForm">
+        <label for="loginUsername">Username</label>
+        <input id="loginUsername" type="text"
+               autocomplete="username" required>
+
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password"
+               autocomplete="current-password" required>
+
+        <button type="submit">Login</button>
+      </form>
+
+      <button type="button" class="secondary"
+              onclick="showSignup()">
+        Create account
+      </button>
+    </section>
+
+    <!-- Signup form -->
+    <section id="signupSection" hidden>
+      <h2>Create Account</h2>
+
+      <form id="signupForm">
+        <label for="signupUsername">Username</label>
+        <input id="signupUsername" type="text"
+               autocomplete="username" required>
+
+        <label for="signupPassword">Password</label>
+        <input id="signupPassword" type="password"
+               autocomplete="new-password" minlength="8" required>
+
+        <button type="submit">Create account</button>
+      </form>
+
+      <button type="button" class="secondary"
+              onclick="showLogin()">
+        Back to login
+      </button>
+    </section>
+
+    <p id="message" role="status"></p>
+  </main>
+
+  <script>
+    function showSignup() {
+      document.getElementById("loginSection").hidden = true;
+      document.getElementById("signupSection").hidden = false;
+      document.getElementById("message").textContent = "";
+    }
+
+    function showLogin() {
+      document.getElementById("signupSection").hidden = true;
+      document.getElementById("loginSection").hidden = false;
+      document.getElementById("message").textContent = "";
+    }
+
+    document.getElementById("signupForm")
+      .addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const message = document.getElementById("message");
+        const button = this.querySelector("button[type='submit']");
+
+        message.textContent = "Creating account...";
+        button.disabled = true;
+
+        try {
+          const response = await fetch("/auth/signup", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              username: document.getElementById("signupUsername").value,
+              password: document.getElementById("signupPassword").value
+            })
+          });
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            message.textContent = typeof result.detail === "string"
+              ? result.detail
+              : "Account create nahi hua. Details check karo.";
+            return;
+          }
+
+          this.reset();
+          showLogin();
+          message.textContent = result.message;
+
+        } catch (error) {
+          message.textContent = "Server se connection nahi hua.";
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+    document.getElementById("loginForm")
+      .addEventListener("submit", function(event) {
+        event.preventDefault();
+        document.getElementById("message").textContent =
+          "Login backend is not connected yet.";
+      });
+  </script>
+</body>
+</html>
