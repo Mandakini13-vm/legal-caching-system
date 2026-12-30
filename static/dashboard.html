@@ -1,0 +1,75 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legal Case Management Dashboard</title>
+<style>
+body{margin:0;font-family:Arial;background:#edf1fb;color:#172e4d}
+header{background:#172e4d;color:white;padding:22px 7%;display:flex;justify-content:space-between;align-items:center}
+button{padding:12px 22px;border:0;border-radius:7px;cursor:pointer}
+main{max-width:1000px;margin:40px auto;padding:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:20px}
+.card,.section{background:white;padding:25px;border-radius:13px;margin-bottom:20px}
+.number{font-size:38px;font-weight:bold}
+h3{color:#64748b}
+</style>
+</head>
+<body>
+<header>
+<h2>Legal Case Management</h2>
+<button onclick="logout()">Logout</button>
+</header>
+<main>
+<h1>Dashboard</h1>
+<p>Welcome, <strong id="username">User</strong></p>
+<div class="cards">
+<div class="card"><h3>Total Cases</h3><div class="number" id="total">0</div></div>
+<div class="card"><h3>Pending Cases</h3><div class="number" id="pending">0</div></div>
+<div class="card"><h3>Resolved Cases</h3><div class="number" id="resolved">0</div></div>
+</div>
+<div class="section">
+<h2>Latest Case</h2>
+<p>Case ID: <span id="caseid">-</span></p>
+<p>Title: <span id="title">Loading...</span></p>
+<p>Status: <span id="status">-</span></p>
+</div>
+<div class="section">
+<h2>Cache Statistics</h2>
+<p>Enabled: <span id="enabled">-</span></p>
+<p>Hits: <span id="hits">0</span></p>
+<p>Misses: <span id="misses">0</span></p>
+<p id="error"></p>
+</div>
+</main>
+<script>
+const token=sessionStorage.getItem("fpo_token");
+function logout(){sessionStorage.removeItem("fpo_token");location.href="/login";}
+async function load(){
+if(!token){logout();return;}
+try{
+const headers={"Authorization":"Bearer "+token};
+const u=await fetch("/auth/me",{headers});
+if(!u.ok){logout();return;}
+const user=await u.json();
+document.getElementById("username").textContent=user.username;
+const r=await fetch("/dashboard/data",{headers});
+const d=await r.json();
+if(!r.ok)throw new Error(d.detail||"Dashboard loading failed");
+document.getElementById("total").textContent=d.total_cases;
+document.getElementById("pending").textContent=d.pending_cases;
+document.getElementById("resolved").textContent=d.resolved_cases;
+if(d.case){
+document.getElementById("caseid").textContent=d.case.id;
+document.getElementById("title").textContent=d.case.title;
+document.getElementById("status").textContent=d.case.status;
+}else{document.getElementById("title").textContent="No cases found";}
+document.getElementById("enabled").textContent=d.cache.enabled?"Yes":"No";
+document.getElementById("hits").textContent=d.cache.hits;
+document.getElementById("misses").textContent=d.cache.misses;
+}catch(e){document.getElementById("error").textContent=e.message;}
+}
+load();
+</script>
+</body>
+</html>
