@@ -1,304 +1,229 @@
-\# Legal Case Management System
-
-
+Legal Case Management System
 
 A Python FastAPI application with an in-memory caching layer to improve API response times and reduce repeated database queries.
 
+Features
 
+FastAPI REST API
 
-\## Features
+SQLite database
 
+In-memory case caching
 
+60-second cache TTL
 
-\- FastAPI REST API
+Cache enable/disable using environment variable
 
-\- SQLite database
+Cache hit and miss statistics
 
-\- In-memory case caching
+Cache invalidation after case updates
 
-\- 60-second cache TTL
+Automated tests using pytest
 
-\- Cache enable/disable using environment variable
+Continuous Integration using GitHub Actions
 
-\- Cache hit and miss statistics
+Technology Stack
 
-\- Cache invalidation after case updates
+Python
 
-\- Automated tests using pytest
+FastAPI
 
-\- Continuous Integration using GitHub Actions
+SQLite
 
+Pytest
 
+Grafana k6
 
-\## Technology Stack
+GitHub Actions
 
-
-
-\- Python
-
-\- FastAPI
-
-\- SQLite
-
-\- Pytest
-
-\- Grafana k6
-
-\- GitHub Actions
-
-
-
-\## Installation
-
-
+Installation
 
 Clone the repository:
 
-
-
-```bash
-
 git clone https://github.com/Mandakini13-vm/legal-caching-system.git
-
 cd legal-caching-system
-
-```
-
-
 
 Create a virtual environment:
 
-
-
-```bash
-
 python -m venv .venv
-
-```
-
-
 
 Activate it on Windows:
 
-
-
-```powershell
-
-.\\.venv\\Scripts\\Activate.ps1
-
-```
-
-
+.\.venv\Scripts\Activate.ps1
 
 Install dependencies:
 
-
-
-```bash
-
 pip install -r requirements.txt
 
-```
+Install Grafana k6 separately by following its official installation guide:
+https://grafana.com/docs/k6/latest/set-up/install-k6/
 
+Run the Application
 
-
-\## Run the Application
-
-
-
-```bash
+Start the FastAPI server:
 
 uvicorn main:app --reload --port 8002
 
-```
+Keep the server running.
 
+Open these URLs:
 
+API: http://127.0.0.1:8002/
 
-Open:
+API documentation: http://127.0.0.1:8002/docs
 
+Cache statistics: http://127.0.0.1:8002/cache/stats
 
+API Endpoints
 
-\- API: http://127.0.0.1:8002/
+Method
 
-\- API documentation: http://127.0.0.1:8002/docs
+Endpoint
 
-\- Cache statistics: http://127.0.0.1:8002/cache/stats
+Description
 
+GET
 
+/
 
-\## API Endpoints
+API home
 
+GET
 
+/cases/{case_id}
 
-| Method | Endpoint | Description |
+Retrieve a case
 
-|---|---|---|
+PUT
 
-| GET | / | API home |
+/cases/{case_id}
 
-| GET | /cases/{case\_id} | Retrieve a case |
+Update a case
 
-| PUT | /cases/{case\_id} | Update a case |
+GET
 
-| GET | /cache/stats | View cache statistics |
+/cache/stats
 
-| POST | /auth/signup | Create an account |
+View cache statistics
 
+POST
 
+/auth/signup
 
-\## Cache Configuration
+Create an account
 
-
+Cache Configuration
 
 Caching is enabled by default.
 
+To enable caching in PowerShell:
 
+$env:CACHE_ENABLED="1"
 
-To enable:
+To disable caching:
 
-
-
-```powershell
-
-$env:CACHE\_ENABLED="1"
-
-```
-
-
-
-To disable:
-
-
-
-```powershell
-
-$env:CACHE\_ENABLED="0"
-
-```
-
-
+$env:CACHE_ENABLED="0"
 
 Restart the application after changing the environment variable.
 
-
-
-\## Cache Invalidation
-
-
+Cache Invalidation
 
 When a case is updated:
 
+The database record is updated.
 
+Its corresponding cache entry is removed.
 
-1\. The database record is updated.
+The next GET request retrieves fresh data.
 
-2\. Its corresponding cache entry is removed.
+The fresh result is stored in the cache.
 
-3\. The next GET request retrieves fresh data.
+See CACHE_INVALIDATION.md.
 
-4\. The fresh result is stored in the cache.
-
-
-
-See \[CACHE\_INVALIDATION.md](CACHE\_INVALIDATION.md).
-
-
-
-\## Testing
-
-
+Testing
 
 Run automated tests:
 
-
-
-```bash
-
 pytest -v
 
-```
+Expected result: 3 tests passed.
 
+Load Testing
 
+First, start the FastAPI server in PowerShell Terminal 1:
 
-Run the load test:
+uvicorn main:app --reload --port 8002
 
+Keep the server running.
 
+Open a second PowerShell terminal and navigate to the project directory.
 
-```bash
+Activate the virtual environment:
+
+.\.venv\Scripts\Activate.ps1
+
+Run the k6 load test:
 
 k6 run loadtest.js
 
-```
+Make sure the FastAPI server is running before starting the load test.
 
-
-
-\## Performance Test Results
-
-
+Performance Test Results
 
 Test configuration:
 
-\- Virtual users: 5
+Virtual users: 5
 
-\- Duration: 20 seconds
+Duration: 20 seconds
 
-\- Requests: 100
+Requests: 100
 
+Metric
 
+Cache OFF
 
-| Metric | Cache OFF | Cache ON |
+Cache ON
 
-|---|---:|---:|
+Average response time
 
-| Average response time | 18.12 ms | 11.86 ms |
+18.12 ms
 
-| P95 response time | 29.05 ms | 18.35 ms |
+11.86 ms
 
-| Failed requests | 0% | 0% |
+P95 response time
 
+29.05 ms
 
+18.35 ms
+
+Failed requests
+
+0%
+
+0%
 
 Measured average response time improvement: approximately 34.6%.
 
-
-
 Cache verification:
 
-\- Hits: 99
+Hits: 99
 
-\- Misses: 1
+Misses: 1
 
-\- Hit ratio: 99%
-
-
+Hit ratio: 99%
 
 These are results from a local test, not a production performance guarantee.
 
-
-
-\## Continuous Integration
-
-
+Continuous Integration
 
 GitHub Actions automatically runs the pytest test suite on pushes and pull requests to the main branch.
 
+Project Documentation
 
+Design Document
 
-\## Project Documentation
+Cache Invalidation
 
-
-
-\- \[Design Document](DESIGN.md)
-
-\- \[Cache Invalidation](CACHE\_INVALIDATION.md)
-
-
-
-\## Repository
-
-
+Repository
 
 https://github.com/Mandakini13-vm/legal-caching-system
-
-
-
