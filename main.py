@@ -1,4 +1,3 @@
-
 from pathlib import Path
 import os
 import sqlite3
@@ -43,7 +42,9 @@ class CaseUpdate(BaseModel):
 
 @app.get("/")
 def home():
-    return {"message": "Legal Case Management API"}
+    return FileResponse(
+        Path(__file__).parent / "static" / "index.html"
+    )
 
 
 @app.get("/login")
